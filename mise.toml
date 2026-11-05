@@ -1,0 +1,26 @@
+[tools]
+bun = "1.4.4"
+
+[tasks.install]
+description = "Install dependencies"
+run = "bun install"
+
+[tasks.dev]
+description = "Start the Vite dev server"
+run = "bun run dev"
+
+[tasks.build]
+description = "Type-check and build for production"
+run = "bun run build"
+
+[tasks.fmt]
+description = "Format code with Prettier"
+run = "bun run format"
+
+[tasks.lint]
+description = "Lint with ESLint"
+run = "bun run lint"
+
+[tasks.generate]
+description = "Generate the API client with Orval"
+run = "bun run orval"

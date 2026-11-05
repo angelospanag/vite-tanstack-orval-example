@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getFindPetsByStatusQueryOptions } from "../client";
+import { getFindPetsByStatusSuspenseQueryOptions } from "../client";
 import { Pet } from "../model";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
@@ -7,14 +7,14 @@ export const Route = createFileRoute("/")({
   component: Index,
   loader: ({ context: { queryClient } }) => {
     return queryClient.ensureQueryData(
-      getFindPetsByStatusQueryOptions({ status: "pending" })
+      getFindPetsByStatusSuspenseQueryOptions({ status: "pending" }),
     );
   },
 });
 
 function Index() {
   const { data } = useSuspenseQuery(
-    getFindPetsByStatusQueryOptions({ status: "pending" })
+    getFindPetsByStatusSuspenseQueryOptions({ status: "pending" }),
   );
 
   return (
