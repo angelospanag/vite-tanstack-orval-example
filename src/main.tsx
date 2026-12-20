@@ -1,40 +1,47 @@
-import { StrictMode } from "react";
-import ReactDOM from "react-dom/client";
-import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-// Import the generated route tree
+import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { RouteError } from "./components/RouteError";
+import { RoutePending } from "./components/RoutePending";
+import "./index.css";
 import { routeTree } from "./routeTree.gen";
 
-const queryClient = new QueryClient();
-
-// Set up a Router instance
-const router = createRouter({
-  routeTree,
-  context: {
-    queryClient,
+const queryClient = new QueryClient({
+  defaultOptions: {
+    // Data a loader just fetched counts as fresh for a while, so the component reading it
+    // doesn't refetch it straight away.
+    queries: { staleTime: 30_000 },
   },
-  defaultPreload: "intent",
-  // Since we're using React Query, we don't want loader calls to ever be stale
-  // This will ensure that the loader is always called when the route is preloaded or visited
-  defaultPreloadStaleTime: 0,
 });
 
-// Register things for typesafety
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  // Start loading a route's data when its link is hovered or focused.
+  defaultPreload: "intent",
+  // TanStack Query decides what is fresh, so the router always runs loaders; they only fetch
+  // when the query cache has nothing fresh.
+  defaultPreloadStaleTime: 0,
+  defaultPendingComponent: RoutePending,
+  defaultErrorComponent: RouteError,
+  scrollRestoration: true,
+});
+
+// Type the router's links, params and search params across the app.
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
 }
 
-// Render the app
-const rootElement = document.getElementById("root")!;
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
-  root.render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </StrictMode>,
-  );
-}
+const root = document.getElementById("root");
+if (!root) throw new Error("missing #root element");
+
+createRoot(root).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);
